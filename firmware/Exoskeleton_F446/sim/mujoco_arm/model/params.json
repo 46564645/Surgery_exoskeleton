@@ -1,0 +1,63 @@
+{
+  "_readme": [
+    "Physical model parameters for the MuJoCo arm simulation.",
+    "Single source of truth for the physical model. Controller parameters are NOT stored here;",
+    "they come from App/application/s5_site.c and the firmware CMake options through the bridge DLL.",
+    "status: measured = real measurement or read from the CAD, estimated = rough estimate,",
+    "assumed = modelling assumption, chosen = design choice. Nothing here is validated on hardware.",
+    "Human = MyoSim 0.2.3 myoarm_r; exoskeleton = Fusion export model/orthoease/orthoease.xml (read-only)."
+  ],
+  "meta": {
+    "model_version": "MyoArm + Fusion OrthoEase",
+    "coordinate_convention": "MyoArm world frame: z up, the person faces -y, right side = -x. Joint angles: 0 = arm hanging straight, positive = flexion (shoulder forward, elbow bend), matching the firmware zero and sign.",
+    "gravity_m_s2": {"value": 9.81, "status": "assumed", "source": "standard gravity"},
+    "timestep_s": {"value": 0.001, "status": "assumed", "source": "physics step; controller periods come from the bridge"}
+  },
+  "human": {
+    "myo_sim_model": {"value": "myoarm_r", "status": "chosen", "source": "MyoSim 0.2.3 human arm model (Apache-2.0)"},
+    "shoulder_plane_rad": {"value": 1.5707963, "status": "assumed", "source": "MoBL elv_angle 90 deg = elevation in the flexion (sagittal) plane; baked into the body orientation"},
+    "lock_shoulder_girdle": {"value": true, "status": "assumed", "source": "MyoArm couples clavicle/scapula to shoulder_elv, moving the shoulder centre ~3.8 cm over 0-90 deg; locked so the exoskeleton shoulder axis stays coaxial (first version)"},
+    "remove_muscles": {"value": true, "status": "chosen", "source": "torque-driven version without muscles; human effort = joint torque"},
+    "upper_arm_radius_m": {"value": 0.056, "status": "measured", "source": "inner arc of cuff 03C in model/orthoease/docs/cuff_sections.png (chord ~66 mm, sagitta ~10.8 mm); distance from arm centre to the cuff inner surface"},
+    "forearm_radius_m": {"value": 0.037, "status": "measured", "source": "inner arc of cuff 08A in cuff_sections.png (chord ~53 mm, sagitta ~11 mm)"},
+    "shoulder_torque_limit_nm": {"value": 80.0, "status": "assumed", "source": "actuator range for the human joint torque, only bounds the PD controller"},
+    "elbow_torque_limit_nm": {"value": 40.0, "status": "assumed", "source": "same as above"}
+  },
+  "exo": {
+    "package_xml": {"value": "model/orthoease/orthoease.xml", "status": "chosen", "source": "Fusion 360 export of the exoskeleton (read-only)"},
+    "abs_density_kg_m3": {"value": 1100.0, "status": "estimated", "source": "ABS 1.1 g/cm3 at 100% infill; mass = STL volume x density"},
+    "shoulder_motor_mass_kg": {"value": 0.388, "status": "estimated", "source": "GIM6010-8 388 g (datasheet); sits on the passive turntable, not on the shoulder link"},
+    "elbow_motor_mass_kg": {"value": 0.120, "status": "estimated", "source": "bare M3508 120 g (datasheet); whole motor lumped on the upper-arm link at the housing mesh"},
+    "match_human_upper_arm": {"value": true, "status": "chosen", "source": "lengthen along the 04 adjustment rail so the exoskeleton elbow axis meets the MyoArm elbow (0.257 -> ~0.29 m); real rail travel not verified"},
+    "shoulder_damping_nms_rad": {"value": 0.02, "status": "assumed", "source": "package value 2 N*m*s/rad is a placeholder that would drag the arm; GIM6010-8 back-drive friction unknown, calibrate on hardware"},
+    "elbow_damping_nms_rad": {"value": 0.02, "status": "assumed", "source": "package placeholder 1.5 replaced; unknown, calibrate on hardware"},
+    "joint_armature_kgm2": {"value": 0.0, "status": "assumed", "source": "reflected rotor inertia unknown"},
+    "yaw_damping_nms_rad": {"value": 0.1, "status": "assumed", "source": "passive turntable J01 stays free with a small damping"},
+    "shoulder_range_deg": {"value": [-20.0, 110.0], "status": "estimated", "source": "upper 110 = measured power-off free range (package uses 0-110); lower -20 = firmware s5_site.c soft edge, the 0 mark is not a mechanical stop"},
+    "elbow_range_deg": {"value": [-30.0, 110.0], "status": "estimated", "source": "upper 110 measured free range; lower -30 = firmware lower edge (hanging forearm reached -8.9 deg on the bench)"},
+    "motor_torque_limit_nm": {"value": 50.0, "status": "assumed", "source": "simulation actuator range only; the firmware caps (205 mNm rotor x 8, 20 A x 0.02) are applied by the bridge"}
+  },
+  "table": {
+    "height_m": {"value": 0.90, "status": "chosen", "source": "the 0.90 m operating-table height and keep the stand pole; a straight-arm forward swing then meets the table edge at about 6.5 deg, which the lift sequence shows"},
+    "top_thickness_m": {"value": 0.05, "status": "assumed", "source": "typical table top"},
+    "width_x_m": {"value": 1.00, "status": "assumed", "source": "left-right size"},
+    "depth_y_m": {"value": 0.60, "status": "assumed", "source": "front-back size, extends forward (-y) from the near edge"},
+    "center_x_m": {"value": -0.10, "status": "assumed", "source": "table centred slightly right of the body so the stand block sits on it"},
+    "edge_clearance_m": {"value": 0.03, "status": "assumed", "source": "gap between the hanging arm surface and the table near edge"},
+    "collision_enabled": {"value": true, "status": "chosen", "source": "keep the collision and accept that a straight-arm lift meets the table. Set false only for a deliberate free-space task, e.g. a straight-arm sweep"}
+  },
+  "mount": {
+    "block_height_m": {"value": 0.05, "status": "assumed", "source": "fixed seat on the table edge"},
+    "block_width_m": {"value": 0.06, "status": "assumed", "source": "fixed seat width"},
+    "block_inset_m": {"value": 0.08, "status": "assumed", "source": "length of the seat resting on the table behind the near edge"},
+    "block_tail_m": {"value": 0.03, "status": "assumed", "source": "seat length beyond the pole"},
+    "pole_diameter_m": {"value": 0.014, "status": "chosen", "source": "the stand tube is 14 mm and fits the 01B clamp bore"},
+    "clamp_bore_fusion_xy": {"value": [0.10784, 0.01981], "status": "measured", "source": "01b_stand_clamp.stl cross-section: round enclosed hole (circularity 1.01, radius 7.5 mm = dia 15.0 mm) at the same centre in all 12 z slices; `build_model.clamp_bore()` recomputes it and `check_static.py` compares. The pole axis goes through it"},
+    "note": "The pole runs vertically through the 01B clamp bore of the Fusion model down to the seat; its length is derived (table top + seat to the clamp), so the seat + pole height equals the table-to-shoulder-axis height (D4)."
+  },
+  "straps": {
+    "solref_timeconst_s": {"value": 0.05, "status": "assumed", "source": "the package's 0.02 s makes the band fight the 3-4 deg axis tilt between the planar exoskeleton and the anatomical arm: 164/70 N at 90 deg elbow for a ~1 cm mismatch. 0.05 s gives 25/11 N, the order of a padded cuff strap. Calibrate before quoting forces"},
+    "solref_dampratio": {"value": 1.0, "status": "assumed", "source": "Fusion package default"},
+    "torquescale": {"value": 0.03, "status": "assumed", "source": "Fusion package default: the band mostly transmits force, little torque"}
+  }
+}

@@ -1,0 +1,32 @@
+# Build output
+build/
+__pycache__/
+*.py[cod]
+
+# Local tool settings
+CMakeUserPresets.json
+.local-tools.sh
+MUJOCO_LOG.TXT
+
+# OS / editor
+.DS_Store
+._*
+~$*
+.idea/
+
+# AI assistant / agent workspaces
+.claude/
+.codex/
+.agents/
+.cursor/
+.devin/
+.auto-embedded/
+.embeddedskills/
+AGENTS.md
+CLAUDE.md
+
+# Secrets
+.env
+.env.*
+*.pem
+*.key
