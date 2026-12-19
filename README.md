@@ -21,9 +21,6 @@ An upper-limb exoskeleton prototype mounted at the edge of the operating table, 
 - **Safety supervision**: joint range, soft speed limits (pause assistance) and hard speed limits (latch a fault), feedback timeouts, CAN transmit fault detection; on stop the output is ramped down to zero. All motor output goes through a single output gateway.
 - Serial command line (ST-LINK virtual COM port, 115200 8N1) to query status, start/stop assistance and read the force sensor.
 
-**Testing**
-- 125 host unit tests: the real firmware sources run on a PC against a mocked HAL (Windows MSVC / macOS clang / Linux gcc, with ASan/UBSan).
-- Live monitor window: during hardware runs it shows angle, assist output and interaction-force curves at the same time, records the data and exports paper figures.
 
 **Simulation validation** (MuJoCo 3.16 + MyoSim human arm model)
 - The exoskeleton model uses this project's STL files directly; the control output comes from **a shared library compiled from the real firmware code** (software-in-the-loop), not from a re-implementation of the control algorithm.
